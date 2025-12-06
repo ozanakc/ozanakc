@@ -1,0 +1,36 @@
+# Gmail Automator Docker Compose
+
+version: '3.8'
+
+services:
+  gmail-automator:
+    build: .
+    container_name: gmail-automator
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist data between restarts
+      - ./data:/app/data
+      # Mount credentials file (required for Gmail API)
+      - ./credentials.json:/app/credentials.json:ro
+      # Mount config file
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      # Required: Anthropic API key
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # Optional: Secret key for Flask sessions
+      - SECRET_KEY=${SECRET_KEY:-}
+      # Optional: Telegram notifications
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Optional: Add a volume for persistent storage
+volumes:
+  gmail-automator-data:

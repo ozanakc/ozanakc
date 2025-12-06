@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Suggestions - Gmail Automator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="flex-1 min-w-0">
+            <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                Pending Suggestions
+            </h1>
+            <p class="mt-1 text-sm text-gray-500">
+                Review AI suggestions and approve or reject them. Approved suggestions create new rules.
+            </p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4">
+            <a href="{{ url_for('suggestions_history') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                View History
+            </a>
+        </div>
+    </div>
+
+    {% if suggestions %}
+    <div class="space-y-4">
+        {% for suggestion in suggestions %}
+        <div class="bg-white shadow rounded-lg overflow-hidden">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">
+                            {{ suggestion.email_snapshot.subject }}
+                        </h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            From: {{ suggestion.email_snapshot.sender }} &lt;{{ suggestion.email_snapshot.sender_email }}&gt;
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if suggestion.importance.value == 'critical' %}bg-red-100 text-red-800
+                            {% elif suggestion.importance.value == 'high' %}bg-orange-100 text-orange-800
+                            {% elif suggestion.importance.value == 'medium' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ suggestion.importance.value }}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            {{ suggestion.category.value }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 py-5 sm:px-6">
+                <!-- Email preview -->
+                <div class="mb-4 p-4 bg-gray-50 rounded-md">
+                    <p class="text-sm text-gray-700">{{ suggestion.email_snapshot.body_preview }}</p>
+                </div>
+
+                <!-- AI Summary -->
+                <div class="mb-4">
+                    <h4 class="text-sm font-medium text-gray-900 mb-1">AI Summary</h4>
+                    <p class="text-sm text-gray-600">{{ suggestion.summary }}</p>
+                </div>
+
+                <!-- Suggested action -->
+                <div class="mb-4">
+                    <h4 class="text-sm font-medium text-gray-900 mb-1">Suggested Action</h4>
+                    <span class="inline-flex items-center px-3 py-1 rounded-md text-sm font-medium bg-indigo-100 text-indigo-800">
+                        {{ suggestion.suggested_action.action_type.value }}
+                        {% if suggestion.suggested_action.label_name %}
+                            ({{ suggestion.suggested_action.label_name }})
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Suggested rule -->
+                {% if suggestion.suggested_rule %}
+                <div class="mb-4 p-4 border border-gray-200 rounded-md">
+                    <h4 class="text-sm font-medium text-gray-900 mb-2">Suggested Rule: {{ suggestion.suggested_rule.name }}</h4>
+                    <div class="text-sm text-gray-600 space-y-1">
+                        {% if suggestion.suggested_rule.condition.sender_domain %}
+                        <p><span class="font-medium">Sender domain:</span> {{ suggestion.suggested_rule.condition.sender_domain }}</p>
+                        {% endif %}
+                        {% if suggestion.suggested_rule.condition.sender_contains %}
+                        <p><span class="font-medium">Sender contains:</span> {{ suggestion.suggested_rule.condition.sender_contains }}</p>
+                        {% endif %}
+                        {% if suggestion.suggested_rule.condition.subject_contains %}
+                        <p><span class="font-medium">Subject contains:</span> {{ suggestion.suggested_rule.condition.subject_contains }}</p>
+                        {% endif %}
+                        {% if suggestion.suggested_rule.condition.body_keywords %}
+                        <p><span class="font-medium">Body keywords:</span> {{ suggestion.suggested_rule.condition.body_keywords|join(', ') }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Reasoning -->
+                <div class="mb-4">
+                    <h4 class="text-sm font-medium text-gray-900 mb-1">AI Reasoning</h4>
+                    <p class="text-sm text-gray-600">{{ suggestion.reasoning }}</p>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
+                    <form action="{{ url_for('reject_suggestion', suggestion_id=suggestion.id) }}" method="POST" class="inline">
+                        <input type="hidden" name="reason" value="">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                            Reject
+                        </button>
+                    </form>
+                    <form action="{{ url_for('approve_suggestion', suggestion_id=suggestion.id) }}" method="POST" class="inline">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+                            Approve
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white shadow rounded-lg px-4 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No pending suggestions</h3>
+        <p class="mt-1 text-sm text-gray-500">All caught up! New suggestions will appear when emails don't match existing rules.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

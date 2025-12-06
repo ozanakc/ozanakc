@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Gmail Automator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="flex-1 min-w-0">
+            <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                Settings
+            </h1>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Polling control -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Email Polling</h3>
+
+            <div class="flex items-center mb-4">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {% if is_polling %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                    {% if is_polling %}
+                        <span class="w-2 h-2 mr-2 bg-green-400 rounded-full animate-pulse"></span>
+                        Active
+                    {% else %}
+                        <span class="w-2 h-2 mr-2 bg-gray-400 rounded-full"></span>
+                        Stopped
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if is_polling %}
+            <form action="{{ url_for('stop_polling') }}" method="POST">
+                <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700">
+                    Stop Polling
+                </button>
+            </form>
+            {% else %}
+            <form action="{{ url_for('start_polling') }}" method="POST" class="space-y-4">
+                <div>
+                    <label for="interval" class="block text-sm font-medium text-gray-700">Poll Interval (seconds)</label>
+                    <input type="number" name="interval" id="interval" value="60" min="10" max="3600"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                </div>
+                <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700">
+                    Start Polling
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Watch topics -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Watch Topics</h3>
+            <p class="text-sm text-gray-500 mb-4">
+                Get notified immediately when emails contain these keywords.
+            </p>
+
+            <form action="{{ url_for('update_topics') }}" method="POST" class="space-y-4">
+                <div>
+                    <label for="topics" class="block text-sm font-medium text-gray-700">Topics (one per line)</label>
+                    <textarea name="topics" id="topics" rows="6"
+                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                              placeholder="GITEX&#10;investor&#10;urgent">{{ watch_topics|join('\n') }}</textarea>
+                </div>
+                <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+                    Save Topics
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- API Info -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">API Endpoints</h3>
+        <p class="text-sm text-gray-500 mb-4">
+            Use these endpoints to integrate with other services.
+        </p>
+
+        <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                <code class="text-sm text-gray-800">GET /api/stats</code>
+                <span class="text-sm text-gray-500">Get processing statistics</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                <code class="text-sm text-gray-800">GET /api/suggestions</code>
+                <span class="text-sm text-gray-500">Get pending suggestions</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                <code class="text-sm text-gray-800">POST /api/suggestions/{id}/approve</code>
+                <span class="text-sm text-gray-500">Approve a suggestion</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                <code class="text-sm text-gray-800">POST /api/suggestions/{id}/reject</code>
+                <span class="text-sm text-gray-500">Reject a suggestion</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                <code class="text-sm text-gray-800">GET /api/rules</code>
+                <span class="text-sm text-gray-500">Get all rules</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                <code class="text-sm text-gray-800">POST /api/process</code>
+                <span class="text-sm text-gray-500">Trigger email processing</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-md">
+                <code class="text-sm text-gray-800">GET /api/recent</code>
+                <span class="text-sm text-gray-500">Get recently processed emails</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

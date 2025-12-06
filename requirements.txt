@@ -1,0 +1,34 @@
+# Gmail Automator Dependencies
+
+# Gmail API
+google-api-python-client>=2.100.0
+google-auth-httplib2>=0.1.1
+google-auth-oauthlib>=1.1.0
+
+# Web Framework
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# AI Integration
+anthropic>=0.40.0
+
+# Configuration
+pyyaml>=6.0.1
+
+# HTTP requests (for webhooks)
+requests>=2.31.0
+
+# Async support
+aiohttp>=3.9.0
+
+# Data validation
+pydantic>=2.5.0
+
+# Telegram integration (optional)
+python-telegram-bot>=20.7
+
+# Development
+python-dotenv>=1.0.0
+
+# Logging
+colorlog>=6.8.0

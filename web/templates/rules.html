@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Rules - Gmail Automator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="flex-1 min-w-0">
+            <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                Rules
+            </h1>
+            <p class="mt-1 text-sm text-gray-500">
+                Manage email processing rules. Rules are evaluated in priority order.
+            </p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4">
+            <a href="{{ url_for('new_rule') }}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+                <svg class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                New Rule
+            </a>
+        </div>
+    </div>
+
+    {% if rules %}
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <ul id="rules-list" class="divide-y divide-gray-200">
+            {% for rule in rules %}
+            <li class="px-4 py-4 sm:px-6 hover:bg-gray-50" data-rule-id="{{ rule.id }}">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center min-w-0 flex-1">
+                        <div class="cursor-move mr-3 text-gray-400 hover:text-gray-600">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center">
+                                <p class="text-sm font-medium text-indigo-600 truncate">{{ rule.name }}</p>
+                                {% if rule.auto_generated %}
+                                <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
+                                    AI Generated
+                                </span>
+                                {% endif %}
+                                {% if not rule.enabled %}
+                                <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                    Disabled
+                                </span>
+                                {% endif %}
+                            </div>
+                            <div class="mt-1 text-sm text-gray-500">
+                                <span class="font-medium">IF:</span>
+                                {% if rule.condition.sender_domain %}
+                                    sender domain is "{{ rule.condition.sender_domain }}"
+                                {% endif %}
+                                {% if rule.condition.sender_contains %}
+                                    sender contains "{{ rule.condition.sender_contains }}"
+                                {% endif %}
+                                {% if rule.condition.subject_contains %}
+                                    subject contains "{{ rule.condition.subject_contains }}"
+                                {% endif %}
+                                {% if rule.condition.subject_regex %}
+                                    subject matches "{{ rule.condition.subject_regex }}"
+                                {% endif %}
+                                {% if rule.condition.body_keywords %}
+                                    body has keywords
+                                {% endif %}
+                                <span class="font-medium ml-2">THEN:</span>
+                                {% for action in rule.actions %}
+                                    {{ action.action_type.value }}{% if action.label_name %}({{ action.label_name }}){% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 ml-4">
+                        <span class="text-sm text-gray-500">Priority: {{ rule.priority }}</span>
+                        <form action="{{ url_for('toggle_rule', rule_id=rule.id) }}" method="POST" class="inline">
+                            <button type="submit" class="text-sm {% if rule.enabled %}text-yellow-600 hover:text-yellow-700{% else %}text-green-600 hover:text-green-700{% endif %}">
+                                {% if rule.enabled %}Disable{% else %}Enable{% endif %}
+                            </button>
+                        </form>
+                        <a href="{{ url_for('edit_rule', rule_id=rule.id) }}" class="text-sm text-indigo-600 hover:text-indigo-700">Edit</a>
+                        <form action="{{ url_for('delete_rule', rule_id=rule.id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this rule?');">
+                            <button type="submit" class="text-sm text-red-600 hover:text-red-700">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    <p class="text-sm text-gray-500">Drag rules to reorder. Higher priority rules are matched first.</p>
+    {% else %}
+    <div class="bg-white shadow rounded-lg px-4 py-12 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900">No rules yet</h3>
+        <p class="mt-1 text-sm text-gray-500">Create your first rule or let the AI suggest rules based on your emails.</p>
+        <div class="mt-6">
+            <a href="{{ url_for('new_rule') }}" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
+                Create Rule
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const list = document.getElementById('rules-list');
+    if (list) {
+        new Sortable(list, {
+            animation: 150,
+            handle: '.cursor-move',
+            onEnd: function(evt) {
+                const items = list.querySelectorAll('li');
+                const ruleIds = Array.from(items).map(item => item.dataset.ruleId);
+
+                fetch('{{ url_for("reorder_rules") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ rule_ids: ruleIds })
+                }).then(response => {
+                    if (!response.ok) {
+                        alert('Failed to save order');
+                    }
+                });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
