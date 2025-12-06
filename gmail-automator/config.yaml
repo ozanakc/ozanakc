@@ -1,0 +1,62 @@
+# Gmail Automator Configuration
+# Copy this file and customize for your environment
+
+gmail:
+  # Path to OAuth credentials downloaded from Google Cloud Console
+  credentials_path: credentials.json
+  # Path where the OAuth token will be stored after first auth
+  token_path: data/token.pickle
+  # How often to check for new emails (in seconds)
+  poll_interval_seconds: 60
+  # Maximum number of emails to process per poll
+  max_emails_per_poll: 20
+  # Scopes required for Gmail API access
+  scopes:
+    - https://www.googleapis.com/auth/gmail.modify
+    - https://www.googleapis.com/auth/gmail.labels
+
+anthropic:
+  # API key from environment variable
+  api_key: ${ANTHROPIC_API_KEY}
+  # Claude model to use for analysis
+  model: claude-sonnet-4-20250514
+  # Maximum tokens for AI response
+  max_tokens: 1024
+
+notifications:
+  # Webhook URL for Slack/Teams/custom notifications (optional)
+  webhook_url: null
+  # Telegram bot configuration (optional)
+  telegram_bot_token: null
+  telegram_chat_id: null
+  # Console notifications (always enabled for local testing)
+  console_enabled: true
+
+# Topics to watch for in all emails
+# When any email mentions these topics, you'll be notified immediately
+watch_topics:
+  - "GITEX"
+  - "investor"
+  - "urgent"
+  - "Vodafone contract"
+
+# Web interface configuration
+web:
+  host: 0.0.0.0
+  port: 5000
+  # Secret key for session management (use environment variable in production)
+  secret_key: ${SECRET_KEY}
+  # Enable debug mode (disable in production)
+  debug: false
+
+# Data storage paths
+storage:
+  rules_path: data/rules.json
+  suggestions_path: data/suggestions.json
+  processed_path: data/processed.json
+
+# Logging configuration
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: data/gmail_automator.log

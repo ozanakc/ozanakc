@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Gmail Automator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+                Settings
+            </h2>
+        </div>
+    </div>
+
+    <!-- Processing Status -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Background Processing</h3>
+
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-600">
+                        {% if is_running %}
+                        <span class="inline-flex items-center text-green-600">
+                            <span class="mr-2 h-3 w-3 rounded-full bg-green-500 animate-pulse"></span>
+                            Background processing is active
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center text-gray-500">
+                            <span class="mr-2 h-3 w-3 rounded-full bg-gray-400"></span>
+                            Background processing is stopped
+                        </span>
+                        {% endif %}
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                        When active, emails are checked automatically based on the poll interval.
+                    </p>
+                </div>
+
+                <button onclick="toggleProcessing()"
+                        class="rounded-md px-4 py-2 text-sm font-semibold shadow-sm
+                               {% if is_running %}
+                               bg-red-600 text-white hover:bg-red-500
+                               {% else %}
+                               bg-green-600 text-white hover:bg-green-500
+                               {% endif %}">
+                    {{ 'Stop Processing' if is_running else 'Start Processing' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Watch Topics -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Watch Topics</h3>
+            <p class="text-sm text-gray-500 mb-4">
+                Get notified immediately when any email mentions these topics, regardless of other rules.
+            </p>
+
+            <div class="space-y-3" id="topics-list">
+                {% for topic in watch_topics %}
+                <div class="flex items-center gap-2 topic-item">
+                    <input type="text" value="{{ topic }}"
+                           class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm topic-input">
+                    <button onclick="removeTopic(this)" type="button"
+                            class="rounded-md bg-red-50 p-2 text-red-600 hover:bg-red-100">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-4 flex gap-2">
+                <button onclick="addTopic()" type="button"
+                        class="rounded-md bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">
+                    + Add Topic
+                </button>
+                <button onclick="saveTopics()" type="button"
+                        class="rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-500">
+                    Save Topics
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gmail Connection -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Gmail Connection</h3>
+
+            <div class="prose prose-sm text-gray-500">
+                <p>To connect to Gmail, you need to:</p>
+                <ol class="list-decimal list-inside space-y-1">
+                    <li>Create a project in Google Cloud Console</li>
+                    <li>Enable the Gmail API</li>
+                    <li>Create OAuth credentials (Desktop app type)</li>
+                    <li>Download <code>credentials.json</code> and place it in the project root</li>
+                    <li>Run the application - it will open a browser for authorization</li>
+                </ol>
+            </div>
+
+            <div class="mt-4 p-4 bg-blue-50 rounded-lg">
+                <p class="text-sm text-blue-700">
+                    <strong>Note:</strong> The OAuth token is stored locally and refreshes automatically.
+                    Your Gmail credentials are never sent to any third-party service.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Configuration -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">AI Configuration</h3>
+
+            <div class="prose prose-sm text-gray-500">
+                <p>The AI analyzer uses Claude (Anthropic) to analyze emails and suggest actions.</p>
+                <p>Set your API key via environment variable:</p>
+                <pre class="bg-gray-100 p-2 rounded text-xs overflow-x-auto">export ANTHROPIC_API_KEY=your_api_key_here</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function toggleProcessing() {
+        try {
+            const response = await apiCall('/api/toggle-processing', 'POST');
+            if (response.success) {
+                showToast(`Processing ${response.status}`, 'success');
+                setTimeout(() => location.reload(), 500);
+            }
+        } catch (error) {
+            showToast('Failed to toggle processing', 'error');
+        }
+    }
+
+    function addTopic() {
+        const list = document.getElementById('topics-list');
+        const div = document.createElement('div');
+        div.className = 'flex items-center gap-2 topic-item';
+        div.innerHTML = `
+            <input type="text" placeholder="Enter topic..."
+                   class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm topic-input">
+            <button onclick="removeTopic(this)" type="button"
+                    class="rounded-md bg-red-50 p-2 text-red-600 hover:bg-red-100">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        `;
+        list.appendChild(div);
+    }
+
+    function removeTopic(button) {
+        button.closest('.topic-item').remove();
+    }
+
+    async function saveTopics() {
+        const inputs = document.querySelectorAll('.topic-input');
+        const topics = Array.from(inputs)
+            .map(input => input.value.trim())
+            .filter(topic => topic.length > 0);
+
+        try {
+            const response = await apiCall('/api/settings/topics', 'POST', { topics });
+            if (response.success) {
+                showToast('Topics saved', 'success');
+            }
+        } catch (error) {
+            showToast('Failed to save topics', 'error');
+        }
+    }
+</script>
+{% endblock %}

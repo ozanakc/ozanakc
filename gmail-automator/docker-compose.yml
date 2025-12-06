@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  gmail-automator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gmail-automator
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist data (rules, suggestions, processed emails)
+      - ./data:/app/data
+      # Mount credentials file (required for OAuth)
+      - ./credentials.json:/app/credentials.json:ro
+      # Mount config file
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      # Required: Anthropic API key for AI analysis
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      # Optional: Secret key for Flask sessions
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-change-in-production}
+      # Optional: Logging level
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - gmail-automator-network
+
+  # Optional: Redis for future caching/queue support
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: gmail-automator-redis
+  #   restart: unless-stopped
+  #   volumes:
+  #     - redis-data:/data
+  #   networks:
+  #     - gmail-automator-network
+
+networks:
+  gmail-automator-network:
+    driver: bridge
+
+# Uncomment if using Redis
+# volumes:
+#   redis-data:

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Rule' if rule else 'New Rule' }} - Gmail Automator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+                {{ 'Edit Rule' if rule else 'Create New Rule' }}
+            </h2>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form method="POST" class="space-y-6">
+        <div class="bg-white shadow rounded-lg">
+            <!-- Basic Info -->
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Basic Information</h3>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Rule Name *</label>
+                        <input type="text" name="name" id="name" required
+                               value="{{ rule.name if rule else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., Archive TechCrunch newsletters">
+                    </div>
+
+                    <div>
+                        <label for="priority" class="block text-sm font-medium text-gray-700">Priority</label>
+                        <input type="number" name="priority" id="priority"
+                               value="{{ rule.priority if rule else 100 }}"
+                               min="0" max="1000"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm">
+                        <p class="mt-1 text-xs text-gray-500">Lower number = higher priority</p>
+                    </div>
+                </div>
+
+                {% if rule %}
+                <div class="mt-4">
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" name="enabled" {% if rule.enabled %}checked{% endif %}
+                               class="rounded border-gray-300 text-primary-600 shadow-sm focus:border-primary-500 focus:ring-primary-500">
+                        <span class="ml-2 text-sm text-gray-700">Enabled</span>
+                    </label>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Conditions -->
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Conditions</h3>
+                <p class="text-sm text-gray-500 mb-4">All specified conditions must match (AND logic). Leave empty to match all emails.</p>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div>
+                        <label for="sender_contains" class="block text-sm font-medium text-gray-700">Sender Contains</label>
+                        <input type="text" name="sender_contains" id="sender_contains"
+                               value="{{ rule.conditions.sender_contains if rule and rule.conditions.sender_contains else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., newsletter">
+                        <p class="mt-1 text-xs text-gray-500">Partial match on sender email or name</p>
+                    </div>
+
+                    <div>
+                        <label for="sender_domain" class="block text-sm font-medium text-gray-700">Sender Domain</label>
+                        <input type="text" name="sender_domain" id="sender_domain"
+                               value="{{ rule.conditions.sender_domain if rule and rule.conditions.sender_domain else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., techcrunch.com">
+                        <p class="mt-1 text-xs text-gray-500">Exact match on sender's domain</p>
+                    </div>
+
+                    <div>
+                        <label for="subject_contains" class="block text-sm font-medium text-gray-700">Subject Contains</label>
+                        <input type="text" name="subject_contains" id="subject_contains"
+                               value="{{ rule.conditions.subject_contains if rule and rule.conditions.subject_contains else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., Daily Digest">
+                        <p class="mt-1 text-xs text-gray-500">Partial match on subject line</p>
+                    </div>
+
+                    <div>
+                        <label for="subject_regex" class="block text-sm font-medium text-gray-700">Subject Regex</label>
+                        <input type="text" name="subject_regex" id="subject_regex"
+                               value="{{ rule.conditions.subject_regex if rule and rule.conditions.subject_regex else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., Order #[0-9]+">
+                        <p class="mt-1 text-xs text-gray-500">Regular expression pattern for subject</p>
+                    </div>
+
+                    <div>
+                        <label for="body_keywords" class="block text-sm font-medium text-gray-700">Body Keywords (ANY)</label>
+                        <input type="text" name="body_keywords" id="body_keywords"
+                               value="{{ rule.conditions.body_keywords|join(', ') if rule and rule.conditions.body_keywords else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., unsubscribe, newsletter">
+                        <p class="mt-1 text-xs text-gray-500">Comma-separated. Any keyword must match.</p>
+                    </div>
+
+                    <div>
+                        <label for="body_keywords_all" class="block text-sm font-medium text-gray-700">Body Keywords (ALL)</label>
+                        <input type="text" name="body_keywords_all" id="body_keywords_all"
+                               value="{{ rule.conditions.body_keywords_all|join(', ') if rule and rule.conditions.body_keywords_all else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., invoice, payment">
+                        <p class="mt-1 text-xs text-gray-500">Comma-separated. All keywords must match.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Action</h3>
+
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    <div>
+                        <label for="action_type" class="block text-sm font-medium text-gray-700">Action Type *</label>
+                        <select name="action_type" id="action_type" required
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                                onchange="toggleActionFields()">
+                            <option value="">Select action...</option>
+                            {% for action in action_types %}
+                            <option value="{{ action }}"
+                                    {% if rule and rule.actions and rule.actions[0].action_type.value == action %}selected{% endif %}>
+                                {{ action }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div id="label-name-field" class="hidden">
+                        <label for="label_name" class="block text-sm font-medium text-gray-700">Label Name</label>
+                        <input type="text" name="label_name" id="label_name"
+                               value="{{ rule.actions[0].label_name if rule and rule.actions and rule.actions[0].label_name else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., Newsletters">
+                    </div>
+
+                    <div id="notification-topic-field" class="hidden">
+                        <label for="notification_topic" class="block text-sm font-medium text-gray-700">Notification Topic</label>
+                        <input type="text" name="notification_topic" id="notification_topic"
+                               value="{{ rule.actions[0].notification_topic if rule and rule.actions and rule.actions[0].notification_topic else '' }}"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+                               placeholder="e.g., Important Email">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex justify-end gap-3">
+            <a href="{{ url_for('rules') }}"
+               class="rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="rounded-md bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-500">
+                {{ 'Save Changes' if rule else 'Create Rule' }}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function toggleActionFields() {
+        const actionType = document.getElementById('action_type').value;
+        const labelField = document.getElementById('label-name-field');
+        const notifyField = document.getElementById('notification-topic-field');
+
+        labelField.classList.add('hidden');
+        notifyField.classList.add('hidden');
+
+        if (actionType === 'label') {
+            labelField.classList.remove('hidden');
+        } else if (actionType === 'notify') {
+            notifyField.classList.remove('hidden');
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', toggleActionFields);
+</script>
+{% endblock %}

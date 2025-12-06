@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Processing Logs - Gmail Automator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+                Processing Logs
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                History of all processed emails
+            </p>
+        </div>
+        <div class="mt-4 flex md:ml-4 md:mt-0">
+            <button onclick="location.reload()"
+                    class="rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+                Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    {% if processed %}
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Email
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Rule Matched
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Actions
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Topics
+                        </th>
+                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Processed At
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for email in processed %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium text-gray-900">
+                                {{ email.subject|truncate(60) }}
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                {{ email.sender|truncate(50) }}
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if email.matched_rule_id %}
+                            <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                                {{ email.matched_rule_id }}
+                            </span>
+                            {% elif email.ai_suggestion_id %}
+                            <span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800">
+                                AI: {{ email.ai_suggestion_id }}
+                            </span>
+                            {% else %}
+                            <span class="text-gray-400 text-xs">None</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if email.actions_taken %}
+                            <div class="flex flex-wrap gap-1">
+                                {% for action in email.actions_taken %}
+                                <span class="inline-flex items-center rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                                    {{ action }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span class="text-gray-400 text-xs">None</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if email.watch_topics_matched %}
+                            <div class="flex flex-wrap gap-1">
+                                {% for topic in email.watch_topics_matched %}
+                                <span class="inline-flex items-center rounded bg-yellow-50 px-2 py-0.5 text-xs font-medium text-yellow-700">
+                                    🎯 {{ topic }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span class="text-gray-400 text-xs">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ email.processed_at|datetime }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="bg-gray-50 rounded-lg p-4">
+        <p class="text-sm text-gray-600">
+            Showing {{ processed|length }} most recent processed emails.
+            {% if processed|length >= 100 %}
+            Older records are automatically pruned.
+            {% endif %}
+        </p>
+    </div>
+    {% else %}
+    <div class="bg-white shadow rounded-lg p-12 text-center">
+        <span class="text-5xl block mb-4">📭</span>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No Logs Yet</h3>
+        <p class="text-gray-500">
+            Processed emails will appear here once you start processing.
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
